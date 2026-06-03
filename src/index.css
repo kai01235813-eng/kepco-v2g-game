@@ -1,0 +1,42 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  color-scheme: light;
+}
+
+body {
+  @apply font-inter text-slate-700 antialiased;
+  background: linear-gradient(160deg, #eaf6ff 0%, #f1f8ef 45%, #fff5ec 100%);
+}
+
+/* 밝은 파스텔 카드 */
+.glass-panel {
+  @apply rounded-2xl border border-white/70 bg-white/75 backdrop-blur-xl;
+  box-shadow: 0 12px 30px rgba(120, 150, 190, 0.18), inset 0 1px 0 rgba(255, 255, 255, 0.7);
+}
+
+.neon-ring {
+  position: relative;
+}
+
+/* 부드러운 파스텔 글로우 */
+.neon-ring::after {
+  content: '';
+  position: absolute;
+  inset: -3px;
+  border-radius: inherit;
+  background: linear-gradient(135deg, rgba(125, 211, 252, 0.7), rgba(167, 243, 208, 0.5));
+  z-index: -1;
+  filter: blur(14px);
+  opacity: 0.65;
+}
+
+/* 아주 옅은 도트 그리드 */
+.grid-overlay {
+  background-image:
+    radial-gradient(rgba(125, 180, 230, 0.12) 1.5px, transparent 1.5px);
+  background-size: 26px 26px;
+  mask-image: radial-gradient(circle at center, rgba(0, 0, 0, 0.6), rgba(0, 0, 0, 0));
+}
