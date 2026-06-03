@@ -409,15 +409,18 @@ function CarFleet({ carsRef }) {
       }
       const px = g.position.x;
       const pz = g.position.z;
-      // 프레임레이트 독립 댐핑 → 끊겨도 부드럽게
-      g.position.x = THREE.MathUtils.damp(px, tx, 6, dt);
-      g.position.z = THREE.MathUtils.damp(pz, tz, 6, dt);
+      // 프레임레이트 독립 지수 감쇠 (외부 함수 의존 없이 직접 구현)
+      const kMove = 1 - Math.exp(-6 * dt);
+      g.position.x = px + (tx - px) * kMove;
+      g.position.z = pz + (tz - pz) * kMove;
       // 실제 이동 방향으로 부드럽게 회전 (모델 정면 = +x)
       const dx = g.position.x - px;
       const dz = g.position.z - pz;
       if (dx * dx + dz * dz > 1e-6) {
         const targetAngle = Math.atan2(-dz, dx);
-        g.rotation.y = THREE.MathUtils.dampAngle(g.rotation.y, targetAngle, 10, dt);
+        let diff = targetAngle - g.rotation.y;
+        diff = Math.atan2(Math.sin(diff), Math.cos(diff)); // 최단 경로로 래핑
+        g.rotation.y += diff * (1 - Math.exp(-10 * dt));
       }
       // 충전 표시 토글
       const fx = fxRefs.current[idx];
@@ -526,6 +529,7 @@ function City3D({ carsRef, stations, danger }) {
     <div className="relative h-[420px] w-full overflow-hidden rounded-3xl border border-white/10 bg-[#cdeefb]">
       <Canvas
         shadows
+        frameloop="always"
         dpr={[1, 1.6]}
         camera={{ position: [22, 20, 24], fov: 32 }}
         gl={{ antialias: true, powerPreference: 'high-performance' }}
